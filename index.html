@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#061b15" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Nikah &amp; Walima — Shaik Mohammad Anees &amp; Shaik Gousiya</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body>
+  <!-- Background Naat Audio (Starts smoothly on door tap, no extra UI buttons) -->
+  <audio id="bgNaat" loop preload="auto" playsinline></audio>
+
+  <!-- Lightweight GPU-Only Falling Petals -->
+  <div class="petal-stage" id="petalStage" aria-hidden="true"></div>
+
+  <!-- Full-Screen 3D Double-Door Intro -->
+  <div class="door-overlay" id="doorOverlay" role="button" tabindex="0" aria-label="Tap to open Nikah invitation">
+    <div class="door-frame">
+      <div class="door-panel door-left">
+        <div class="door-arch"></div>
+        <svg class="door-vine door-vine-left" viewBox="0 0 140 300" fill="none" aria-hidden="true">
+          <path d="M128 18 C80 65, 52 130, 96 198 C114 226, 124 256, 128 282" stroke="#c69c3a" stroke-width="1.3" opacity="0.6"/>
+          <ellipse cx="82" cy="78" rx="16" ry="6.5" transform="rotate(-35 82 78)" fill="#c69c3a" opacity="0.35"/>
+          <ellipse cx="66" cy="132" rx="17" ry="7" transform="rotate(-15 66 132)" fill="#c69c3a" opacity="0.35"/>
+          <ellipse cx="88" cy="188" rx="15" ry="6.5" transform="rotate(20 88 188)" fill="#c69c3a" opacity="0.35"/>
+          <ellipse cx="110" cy="238" rx="14" ry="6" transform="rotate(35 110 238)" fill="#c69c3a" opacity="0.35"/>
+          <circle cx="98" cy="52" r="3.5" fill="#e3c16f" opacity="0.7"/>
+          <circle cx="78" cy="160" r="3" fill="#e3c16f" opacity="0.7"/>
+          <circle cx="102" cy="214" r="3" fill="#e3c16f" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="door-panel door-right">
+        <div class="door-arch"></div>
+        <svg class="door-vine door-vine-right" viewBox="0 0 140 300" fill="none" aria-hidden="true">
+          <path d="M12 18 C60 65, 88 130, 44 198 C26 226, 16 256, 12 282" stroke="#c69c3a" stroke-width="1.3" opacity="0.6"/>
+          <ellipse cx="58" cy="78" rx="16" ry="6.5" transform="rotate(35 58 78)" fill="#c69c3a" opacity="0.35"/>
+          <ellipse cx="74" cy="132" rx="17" ry="7" transform="rotate(15 74 132)" fill="#c69c3a" opacity="0.35"/>
+          <ellipse cx="52" cy="188" rx="15" ry="6.5" transform="rotate(-20 52 188)" fill="#c69c3a" opacity="0.35"/>
+          <ellipse cx="30" cy="238" rx="14" ry="6" transform="rotate(-35 30 238)" fill="#c69c3a" opacity="0.35"/>
+          <circle cx="42" cy="52" r="3.5" fill="#e3c16f" opacity="0.7"/>
+          <circle cx="62" cy="160" r="3" fill="#e3c16f" opacity="0.7"/>
+          <circle cx="38" cy="214" r="3" fill="#e3c16f" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="seal-wrapper">
+        <div class="wax-seal">
+          <span class="seal-initials">A &amp; G</span>
+          <span class="seal-sub">Nikah</span>
+        </div>
+        <span class="tap-hint">Tap to Open</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Dense Botanical SVG Symbols (Rendered once in GPU memory) -->
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <radialGradient id="roseBlush" cx="35%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#fbeae4" />
+        <stop offset="52%" stop-color="#e4a99a" />
+        <stop offset="100%" stop-color="#be6f60" />
+      </radialGradient>
+      <radialGradient id="roseDusty" cx="35%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#f6d8d2" />
+        <stop offset="55%" stop-color="#d48c7e" />
+        <stop offset="100%" stop-color="#a65749" />
+      </radialGradient>
+      <radialGradient id="roseIvory" cx="35%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#fffdf8" />
+        <stop offset="60%" stop-color="#f5e3c6" />
+        <stop offset="100%" stop-color="#d5b380" />
+      </radialGradient>
+      <linearGradient id="leafSage" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#89ab95" />
+        <stop offset="100%" stop-color="#3d5c49" />
+      </linearGradient>
+      <linearGradient id="leafEmerald" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#5a8068" />
+        <stop offset="100%" stop-color="#1d3f31" />
+      </linearGradient>
+
+      <!-- Full Blush Rose -->
+      <g id="premiumRose">
+        <path d="M0 -25 C13 -25, 23 -14, 21 -2 C25 8, 17 21, 4 21 C-4 26, -19 21, -20 8 C-26 0, -21 -17, -8 -21 Z" fill="url(#roseBlush)" />
+        <path d="M0 -18 C10 -18, 17 -9, 15 1 C16 10, 6 16, -2 14 C-11 16, -18 7, -15 -3 C-16 -12, -8 -18, 0 -18 Z" fill="#f4cfc5" />
+        <path d="M-9 -6 C-6 -14, 7 -14, 10 -5 C13 3, 6 11, -3 10 C-10 9, -12 1, -9 -6 Z" fill="#d88f80" />
+        <path d="M-5 -3 C-3 -8, 4 -8, 6 -2 C7 3, 2 6, -2 5 C-6 4, -7 0, -5 -3 Z" fill="#b46556" />
+        <circle cx="0" cy="0" r="2.8" fill="#e6c473" />
+      </g>
+
+      <!-- Deep Dusty Rose -->
+      <g id="dustyRose">
+        <path d="M0 -22 C11 -22, 20 -12, 18 -1 C22 7, 14 18, 3 18 C-4 22, -16 18, -17 7 C-22 0, -18 -14, -7 -18 Z" fill="url(#roseDusty)" />
+        <path d="M-8 -5 C-5 -12, 6 -12, 9 -4 C11 3, 5 10, -2 9 C-9 8, -10 1, -8 -5 Z" fill="#c06d5e" />
+        <circle cx="0" cy="0" r="2.5" fill="#f2dc9b" />
+      </g>
+
+      <!-- Ivory Garden Rose -->
+      <g id="ivoryRose">
+        <path d="M0 -21 C11 -21, 20 -11, 18 -1 C21 7, 14 18, 3 18 C-4 22, -16 18, -17 7 C-22 0, -18 -14, -7 -18 Z" fill="url(#roseIvory)" stroke="#c69c3a" stroke-width="0.6" />
+        <path d="M-8 -5 C-5 -12, 6 -12, 9 -4 C11 3, 5 9, -2 8 C-9 8, -10 1, -8 -5 Z" fill="#ecd2ab" />
+        <circle cx="0" cy="0" r="4" fill="#d4a662" />
+        <circle cx="0" cy="0" r="1.8" fill="#fffaf0" />
+      </g>
+
+      <!-- Dense Cascading Corner Bouquet -->
+      <g id="denseCornerBouquet">
+        <!-- Sweeping Stems -->
+        <path d="M4 6 C58 14, 122 38, 182 86" stroke="#2d4c3b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M6 8 C24 64, 46 124, 86 182" stroke="#3c5d49" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M12 12 C64 42, 102 74, 134 118" stroke="#c69c3a" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.85"/>
+        <path d="M16 8 C74 12, 132 22, 192 46" stroke="#5a8068" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M8 16 C12 74, 22 132, 46 192" stroke="#5a8068" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+        <!-- Lush Eucalyptus & Emerald Leaves -->
+        <path d="M84 18 Q108 6 122 26 Q102 36 84 18 Z" fill="url(#leafEmerald)" />
+        <path d="M124 28 Q148 18 160 38 Q138 46 124 28 Z" fill="url(#leafSage)" />
+        <path d="M156 44 Q178 36 188 54 Q166 60 156 44 Z" fill="url(#leafEmerald)" />
+        <path d="M108 46 Q132 38 144 58 Q122 66 108 46 Z" fill="url(#leafSage)" />
+        <path d="M142 66 Q164 60 174 78 Q152 84 142 66 Z" fill="url(#leafSage)" />
+
+        <path d="M18 84 Q6 108 26 122 Q36 102 18 84 Z" fill="url(#leafEmerald)" />
+        <path d="M28 124 Q18 148 38 160 Q46 138 28 124 Z" fill="url(#leafSage)" />
+        <path d="M44 156 Q36 178 54 188 Q60 166 44 156 Z" fill="url(#leafEmerald)" />
+        <path d="M46 108 Q38 132 58 144 Q66 122 46 108 Z" fill="url(#leafSage)" />
+        <path d="M66 142 Q60 164 78 174 Q84 152 66 142 Z" fill="url(#leafSage)" />
+
+        <path d="M74 64 Q98 58 108 82 Q84 88 74 64 Z" fill="url(#leafEmerald)" />
+        <path d="M98 88 Q122 84 130 106 Q108 112 98 88 Z" fill="url(#leafSage)" />
+
+        <!-- Gold Berries & Baby's Breath -->
+        <circle cx="116" cy="40" r="3.8" fill="#c69c3a" />
+        <circle cx="148" cy="58" r="3.2" fill="#e3c16f" />
+        <circle cx="174" cy="76" r="2.8" fill="#fffdf8" stroke="#c69c3a" stroke-width="0.7" />
+        <circle cx="40" cy="116" r="3.8" fill="#c69c3a" />
+        <circle cx="58" cy="148" r="3.2" fill="#e3c16f" />
+        <circle cx="76" cy="174" r="2.8" fill="#fffdf8" stroke="#c69c3a" stroke-width="0.7" />
+        <circle cx="116" cy="108" r="3.5" fill="#c69c3a" />
+        <circle cx="132" cy="96" r="2.6" fill="#fffdf8" stroke="#c69c3a" stroke-width="0.7" />
+
+        <!-- Dense 6-Rose Cluster -->
+        <use href="#dustyRose" transform="translate(110, 26) scale(0.76)" />
+        <use href="#dustyRose" transform="translate(26, 110) scale(0.76)" />
+        <use href="#ivoryRose" transform="translate(80, 34) scale(0.92)" />
+        <use href="#ivoryRose" transform="translate(34, 80) scale(0.92)" />
+        <use href="#dustyRose" transform="translate(76, 76) scale(0.82)" />
+        <use href="#premiumRose" transform="translate(38, 38) scale(1.22)" />
+      </g>
+
+      <!-- Side Floral Sprig (Mid-Page Accents) -->
+      <g id="sideSprig">
+        <path d="M0 90 C28 65, 42 35, 22 6" stroke="#3d5c49" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M0 90 C32 115, 44 148, 20 176" stroke="#3d5c49" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M18 44 Q38 30 44 50 Q26 58 18 44 Z" fill="url(#leafEmerald)" />
+        <path d="M22 134 Q42 124 44 144 Q26 150 22 134 Z" fill="url(#leafSage)" />
+        <path d="M14 70 Q36 66 36 86 Q16 88 14 70 Z" fill="url(#leafSage)" />
+        <circle cx="34" cy="24" r="3" fill="#c69c3a" />
+        <circle cx="34" cy="158" r="3" fill="#e3c16f" />
+        <use href="#ivoryRose" transform="translate(18, 62) scale(0.72)" />
+        <use href="#dustyRose" transform="translate(18, 118) scale(0.7)" />
+        <use href="#premiumRose" transform="translate(12, 90) scale(0.9)" />
+      </g>
+    </defs>
+  </svg>
+
+  <!-- Main Full-Screen Invitation -->
+  <main class="invitation-page" id="invitationPage">
+    <div class="inner-gold-frame" aria-hidden="true"></div>
+
+    <!-- Dense Four Corner Florals -->
+    <svg class="corner-floral corner-tl" viewBox="0 0 205 205" aria-hidden="true"><use href="#denseCornerBouquet"/></svg>
+    <svg class="corner-floral corner-tr" viewBox="0 0 205 205" aria-hidden="true"><use href="#denseCornerBouquet"/></svg>
+    <svg class="corner-floral corner-bl" viewBox="0 0 205 205" aria-hidden="true"><use href="#denseCornerBouquet"/></svg>
+    <svg class="corner-floral corner-br" viewBox="0 0 205 205" aria-hidden="true"><use href="#denseCornerBouquet"/></svg>
+
+    <!-- Mid-Page Side Floral Sprigs -->
+    <svg class="side-floral side-left" viewBox="0 0 60 185" aria-hidden="true"><use href="#sideSprig"/></svg>
+    <svg class="side-floral side-right" viewBox="0 0 60 185" aria-hidden="true"><use href="#sideSprig"/></svg>
+
+    <!-- HERO SECTION -->
+    <header class="hero-section reveal">
+      <!-- Dense 7-Rose Top Floral Arch Garland -->
+      <svg class="hero-crown" viewBox="0 0 460 132" fill="none" aria-hidden="true">
+        <path d="M230 30 C168 32, 102 56, 26 106" stroke="#2d4c3b" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M230 30 C292 32, 358 56, 434 106" stroke="#2d4c3b" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M230 36 C182 52, 134 68, 80 82" stroke="#c69c3a" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
+        <path d="M230 36 C278 52, 326 68, 380 82" stroke="#c69c3a" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
+
+        <!-- Left Foliage -->
+        <path d="M160 32 Q138 18 126 38 Q146 48 160 32 Z" fill="url(#leafEmerald)" />
+        <path d="M120 48 Q98 36 88 56 Q108 64 120 48 Z" fill="url(#leafSage)" />
+        <path d="M80 70 Q60 60 52 80 Q70 86 80 70 Z" fill="url(#leafEmerald)" />
+        <path d="M46 92 Q28 86 24 104 Q40 108 46 92 Z" fill="url(#leafSage)" />
+        <path d="M142 60 Q124 72 140 84 Q156 72 142 60 Z" fill="url(#leafSage)" />
+        <path d="M98 78 Q82 90 98 100 Q112 88 98 78 Z" fill="url(#leafSage)" opacity="0.9" />
+
+        <!-- Right Foliage -->
+        <path d="M300 32 Q322 18 334 38 Q314 48 300 32 Z" fill="url(#leafEmerald)" />
+        <path d="M340 48 Q362 36 372 56 Q352 64 340 48 Z" fill="url(#leafSage)" />
+        <path d="M380 70 Q400 60 408 80 Q390 86 380 70 Z" fill="url(#leafEmerald)" />
+        <path d="M414 92 Q432 86 436 104 Q420 108 414 92 Z" fill="url(#leafSage)" />
+        <path d="M318 60 Q336 72 320 84 Q304 72 318 60 Z" fill="url(#leafSage)" />
+        <path d="M362 78 Q378 90 362 100 Q348 88 362 78 Z" fill="url(#leafSage)" opacity="0.9" />
+
+        <!-- Gold Berries -->
+        <circle cx="174" cy="52" r="3.6" fill="#c69c3a" />
+        <circle cx="286" cy="52" r="3.6" fill="#c69c3a" />
+        <circle cx="110" cy="66" r="3.2" fill="#e3c16f" />
+        <circle cx="350" cy="66" r="3.2" fill="#e3c16f" />
+        <circle cx="66" cy="88" r="2.8" fill="#fffdf8" stroke="#c69c3a" stroke-width="0.7" />
+        <circle cx="394" cy="88" r="2.8" fill="#fffdf8" stroke="#c69c3a" stroke-width="0.7" />
+
+        <!-- Dense 7-Rose Arch Garland -->
+        <use href="#ivoryRose" transform="translate(116, 62) scale(0.68)" />
+        <use href="#ivoryRose" transform="translate(344, 62) scale(0.68)" />
+        <use href="#dustyRose" transform="translate(154, 46) scale(0.84)" />
+        <use href="#dustyRose" transform="translate(306, 46) scale(0.84)" />
+        <use href="#ivoryRose" transform="translate(192, 38) scale(0.95)" />
+        <use href="#ivoryRose" transform="translate(268, 38) scale(0.95)" />
+        <use href="#premiumRose" transform="translate(230, 34) scale(1.22)" />
+      </svg>
+
+      <div class="bismillah-ar" lang="ar">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيم</div>
+      <p class="bismillah-en">In the name of Allah, the Most Gracious, the Most Merciful</p>
+
+      <h1 class="salam-title">Assalamu Alaikum<br />Wa Rahmatullahi Wa Barakatuh</h1>
+
+      <p class="intro-copy">
+        With the blessings of Almighty Allah and our beloved parents, we cordially invite you and your family to grace the auspicious occasion of our Nikah &amp; Walima.
+      </p>
+    </header>
+
+    <!-- QURANIC VERSES -->
+    <section class="content-section reveal">
+      <div class="floral-divider" aria-hidden="true">
+        <span class="line"></span>
+        <svg width="26" height="26" viewBox="-26 -26 52 52"><use href="#ivoryRose" transform="scale(0.9)"/></svg>
+        <span class="line"></span>
+      </div>
+
+      <div class="quran-card">
+        <p class="quran-ar" lang="ar">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>
+        <p class="quran-en">“And among His signs is that He created for you mates from among yourselves, that you may dwell in tranquility with them, and He has put love and mercy between your hearts.”</p>
+        <span class="quran-ref">Surah Ar-Rum (30:21)</span>
+
+        <div class="mini-rule"></div>
+
+        <p class="quran-ar quran-ar-sm" lang="ar">وَخَلَقْنَاكُمْ أَزْوَاجًا</p>
+        <p class="quran-en">“And We created you in pairs.”</p>
+        <span class="quran-ref">Surah An-Naba (78:8)</span>
+      </div>
+    </section>
+
+    <!-- COUPLE NAMES -->
+    <section class="content-section couple-section reveal">
+      <p class="section-eyebrow">Nikah Ceremony Of</p>
+
+      <h2 class="couple-name" id="groomName">SHAIK MOHAMMAD ANEES</h2>
+      <p class="parentage" id="groomParents">Son of Mr. &amp; Mrs. Shaik Mohammad Saleha</p>
+
+      <div class="amp-badge" aria-hidden="true">&amp;</div>
+
+      <h2 class="couple-name" id="brideName">SHAIK GOUSIYA</h2>
+      <p class="parentage" id="brideParents">Daughter of Mr. &amp; Mrs. Shaik Fazululla</p>
+    </section>
+
+    <!-- CELEBRATION PROGRAMME -->
+    <section class="content-section reveal" aria-label="Celebration Programme">
+      <div class="floral-divider" aria-hidden="true">
+        <span class="line"></span>
+        <svg width="26" height="26" viewBox="-26 -26 52 52"><use href="#premiumRose" transform="scale(0.85)"/></svg>
+        <span class="line"></span>
+      </div>
+
+      <p class="section-eyebrow">Celebration Programme</p>
+
+      <div class="events-grid">
+        <article class="event-card">
+          <span class="event-pill">Ceremony I</span>
+          <h3 class="event-title">Nikah</h3>
+          <p class="event-time">Sunday, 03 January 2027<br />11:30 AM</p>
+          <p class="event-venue">Masjid-e-Usman-e-Gani<br />PGR Function Hall, NVR Layout, Madanapalle 517325</p>
+          <a class="map-link" href="https://maps.google.com/?q=PGR+Function+Hall+NVR+Layout" target="_blank" rel="noopener">View Venue Map</a>
+        </article>
+
+        <article class="event-card">
+          <span class="event-pill">Ceremony II</span>
+          <h3 class="event-title">Walima</h3>
+          <p class="event-time">Monday, 04 January 2027<br />1:00 PM Onwards</p>
+          <p class="event-venue">PNR Function Hall Madanapalle 517325 <br />NVR Layout</p>
+          <a class="map-link" href="https://maps.google.com/?q=PNR+Function+Hall+NVR+Layout" target="_blank" rel="noopener">View Venue Map</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- COUNTDOWN -->
+    <section class="content-section reveal" aria-label="Countdown">
+      <div class="countdown-banner">
+        <p class="countdown-label">Counting Down to the Blessed Day</p>
+        <div class="countdown-grid">
+          <div class="cd-box"><span class="cd-num" id="cdDays">00</span><span class="cd-txt">Days</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdHours">00</span><span class="cd-txt">Hours</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdMins">00</span><span class="cd-txt">Mins</span></div>
+          <div class="cd-box"><span class="cd-num" id="cdSecs">00</span><span class="cd-txt">Secs</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RSVP -->
+    <section class="content-section reveal">
+      <div class="rsvp-card">
+        <h2 class="rsvp-title">Kindly RSVP</h2>
+        <p class="rsvp-sub">Please confirm your presence so we may welcome you warmly.</p>
+
+        <form id="rsvpForm">
+          <div class="form-row">
+            <div class="field">
+              <label for="guestName">Guest Full Name *</label>
+              <input id="guestName" type="text" required placeholder="Enter your full name" />
+            </div>
+            <div class="field">
+              <label for="guestCount">Number of Guests</label>
+              <select id="guestCount">
+                <option value="1">1 Guest</option>
+                <option value="2" selected>1 Guests</option>
+                <option value="3">3 Guests</option>
+                <option value="4">4 Guests</option>
+                <option value="5+">5+ Family Members</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="attendance">Attendance *</label>
+            <select id="attendance" required>
+              <option value="Joyfully Attending (InshaAllah)">Joyfully Attending (InshaAllah)</option>
+              <option value="Regretfully Unable to Attend">Regretfully Unable to Attend</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="duaNote">Blessings or Dua for the Couple</label>
+            <textarea id="duaNote" rows="2" placeholder="BarakAllahu Lakuma... Write a warm note"></textarea>
+          </div>
+
+          <button type="submit" class="submit-btn">Send RSVP via Email</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer-section reveal">
+      <p>“Your presence and Duas will make our special day truly memorable.”</p>
+      <strong>JazakAllah Khair</strong>
+    </footer>
+  </main>
+
+  <script src="script.js?v=5" defer></script>
+</body>
+</html>
